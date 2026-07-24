@@ -150,12 +150,18 @@
   }
   input:focus, textarea:focus { outline: none; border-color: var(--cyan); }
   textarea { resize: vertical; min-height: 90px; }
+  .send-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
   .send-btn {
-    margin-top: 20px; width: 100%; background: var(--cyan); color: var(--bg);
+    flex: 1; min-width: 140px;
+    background: var(--cyan); color: var(--bg);
     border: none; border-radius: 8px; padding: 13px; font-family: 'Space Mono', monospace;
-    font-size: 14px; font-weight: 700; cursor: pointer; transition: background .2s;
+    font-size: 13px; font-weight: 700; cursor: pointer; transition: background .2s, transform .2s;
   }
-  .send-btn:hover { background: #6ee6d6; }
+  .send-btn:hover { transform: translateY(-2px); }
+  .send-btn-tg { background: var(--cyan); color: var(--bg); }
+  .send-btn-tg:hover { background: #6ee6d6; }
+  .send-btn-mail { background: var(--bg-alt); color: var(--text); border: 1px solid var(--border); }
+  .send-btn-mail:hover { border-color: var(--amber); }
   .direct-line { text-align: center; margin-top: 16px; font-size: 13.5px; color: var(--muted); }
   .direct-line a { color: var(--cyan); }
   .direct-line a:hover { text-decoration: underline; }
@@ -253,7 +259,10 @@
         <label for="message">Xabar</label>
         <textarea id="message" name="message" required></textarea>
 
-        <button type="submit" class="send-btn">Yuborish</button>
+        <div class="send-row">
+          <button type="button" id="sendTelegram" class="send-btn send-btn-tg">Telegram orqali yuborish</button>
+          <button type="button" id="sendEmail" class="send-btn send-btn-mail">Email orqali yuborish</button>
+        </div>
       </form>
       <div class="direct-line">yoki to'g'ridan-to'g'ri: <a href="https://t.me/ignorbek_uz">Telegram</a></div>
     </div>
@@ -270,14 +279,34 @@
   }, { threshold: 0.12 });
   els.forEach(el => io.observe(el));
 
-  document.getElementById('contactForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const name = document.getElementById('name').value;
-    const handle = document.getElementById('handle').value;
-    const message = document.getElementById('message').value;
-    const subject = encodeURIComponent('Sayt orqali xabar — ' + name);
-    const body = encodeURIComponent('Ism: ' + name + '\nTelegram/email: ' + handle + '\n\nXabar:\n' + message);
+  function getFields() {
+    return {
+      name: document.getElementById('name').value.trim(),
+      handle: document.getElementById('handle').value.trim(),
+      message: document.getElementById('message').value.trim()
+    };
+  }
+  function validFields(f) {
+    if (!f.name || !f.handle || !f.message) {
+      alert('Iltimos, barcha maydonlarni to\'ldiring.');
+      return false;
+    }
+    return true;
+  }
+
+  document.getElementById('sendEmail').addEventListener('click', function() {
+    const f = getFields();
+    if (!validFields(f)) return;
+    const subject = encodeURIComponent('Sayt orqali xabar — ' + f.name);
+    const body = encodeURIComponent('Ism: ' + f.name + '\nTelegram/email: ' + f.handle + '\n\nXabar:\n' + f.message);
     window.location.href = 'mailto:murtozayevfaruhh@gmail.com?subject=' + subject + '&body=' + body;
+  });
+
+  document.getElementById('sendTelegram').addEventListener('click', function() {
+    const f = getFields();
+    if (!validFields(f)) return;
+    const text = encodeURIComponent('Ism: ' + f.name + '\nTelegram/email: ' + f.handle + '\n\nXabar:\n' + f.message);
+    window.open('https://t.me/ignorbek_uz?text=' + text, '_blank');
   });
 </script>
 
